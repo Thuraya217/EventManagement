@@ -15,14 +15,7 @@ namespace EventManagement.Controllers
             _service = service;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Get()
-        {
-            var report = await _service.GetEventReportsAsync();
-            return Ok(report);
-        }
-
-        
+        // Get upcoming events within the next 30 days
         [HttpGet("upcoming")]
         public async Task<IActionResult> GetUpcoming()
         {
@@ -31,3 +24,4 @@ namespace EventManagement.Controllers
         }
     }
 }
+

@@ -24,12 +24,13 @@ namespace EventManagement.Controllers
             return Ok(attendees);
         }
 
+        // register an attendee to an event 
         [HttpPost]
         public async Task<IActionResult> Post([FromBody] AttendeeDTO dto)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
-
+            
             var attendee = await _attendeeService.RegisterAttendeeAsync(dto);
             return CreatedAtAction(nameof(Get), new { eventId = attendee.EventId }, attendee);
         }

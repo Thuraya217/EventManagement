@@ -18,30 +18,28 @@ namespace EventManagement.Services
         }
 
         // Generate event report
-        public async Task<IEnumerable<EventReportDTO>> GetEventReportsAsync()
+        public async Task<IEnumerable<UpcomingEventReportDTO>> GetUpcomingEventsAsync()
         {
-            // Fetch all events with attendees
+            // Get current date and date 30 days from now
+            var now = DateTime.Now;
+            var in30Days = now.AddDays(30);
+
+            // Fetch all events
             var events = await _eventRepository.GetAllEventsAsync();
 
-            return events.Select(ev => new EventReportDTO
-            {
-                EventId = ev.EventId,
-                Title = ev.Title,
-                MaxAttendees = ev.MaxAttendees,
-                CurrentAttendees = ev.Attendees.Count,
-                // Avoid division by zero
-                FillPercentage = ev.MaxAttendees == 0 ? 0 : (ev.Attendees.Count * 100.0 / ev.MaxAttendees), 
-                Attendees = ev.Attendees.Select(a => new AttendeeDTO
+            // Filter and project to DTO
+            var upcoming = events
+                .Where(e => e.Date >= now && e.Date <= in30Days)
+                .Select(ev => new UpcomingEventReportDTO
                 {
-                    AttendeeId = a.AttendeeId,
-                    FullName = a.FullName,
-                    Email = a.Email,
-                    Phone = a.Phone,
-                    RegisteredAt = a.RegisteredAt,
-                    EventId = a.EventId
-                }).ToList()
-            }).ToList();
+                    Title = ev.Title,
+                    Date = ev.Date,
+                    Location = ev.Location,
+                    AttendeeCount = ev.Attendees.Count
+                })
+                .ToList();
+
+            return upcoming;
         }
-        
     }
 }
