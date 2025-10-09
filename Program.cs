@@ -26,7 +26,6 @@ namespace EventManagement
             builder.Services.AddScoped<EventService>();
             builder.Services.AddScoped<AttendeeService>();
             builder.Services.AddScoped<EventReportService>();
-            builder.Services.AddHttpClient();
 
             builder.Services.AddAutoMapper(typeof(Mapping.Mapping));
 
