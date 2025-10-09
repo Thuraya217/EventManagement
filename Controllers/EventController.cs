@@ -41,5 +41,18 @@ namespace EventManagement.Controllers
             var createdEvent = await _eventService.CreateEventAsync(dto);
             return CreatedAtAction(nameof(GetById), new { id = createdEvent.EventId }, createdEvent);
         }
+
+        // Get events with filtering and sorting
+        [HttpGet("filter")]
+        public async Task<IActionResult> GetEvents(
+            string? location,
+            DateTime? date,
+            string? sortBy,
+            bool ascending = true)
+        {
+            var events = await _eventService.GetEventsAsync(location, date, sortBy, ascending);
+            return Ok(events);
+        }
+
     }
 }

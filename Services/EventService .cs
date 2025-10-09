@@ -48,5 +48,32 @@ namespace EventManagement.Services
             await _eventRepository.AddEventAsync(ev);
             return _mapper.Map<EventDTO>(ev);
         }
+
+        // Get all events with optional filtering and sorting
+        public async Task<IEnumerable<EventDTO>> GetEventsAsync(
+            string? location = null,
+            DateTime? date = null,
+            string? sortBy = null,     
+            bool ascending = true) 
+        {
+            var events = await _eventRepository.GetAllEventsAsync();
+
+            // Filtering
+            if (!string.IsNullOrEmpty(location))
+                events = events.Where(e => e.Location.Contains(location, StringComparison.OrdinalIgnoreCase));
+
+            if (date.HasValue)
+                events = events.Where(e => e.Date.Date == date.Value.Date);
+
+            // Sorting
+            events = sortBy?.ToLower() switch
+            {
+                "date" => ascending ? events.OrderBy(e => e.Date) : events.OrderByDescending(e => e.Date),
+                "attendeecount" => ascending ? events.OrderBy(e => e.Attendees.Count) : events.OrderByDescending(e => e.Attendees.Count),
+                _ => events
+            };
+
+            return _mapper.Map<IEnumerable<EventDTO>>(events);
+        }
     }
 }
